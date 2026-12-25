@@ -7,6 +7,7 @@ namespace Gk64Rgb
     public sealed class ControllerReader : IDisposable
     {
         public ControllerState Current { get { return null; } }
+        public ControllerState[] All { get { return new ControllerState[0]; } }
         public Dictionary<string, double> Take() { return new Dictionary<string, double>(); }
         public void Dispose() { }
     }
