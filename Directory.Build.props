@@ -1,0 +1,4 @@
+<Project>
+  <!-- Source Link cannot read the commit numbers of a SHA-256 repository, and nothing here needs it. -->
+  <PropertyGroup><EnableSourceLink>false</EnableSourceLink><EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries></PropertyGroup>
+</Project>
