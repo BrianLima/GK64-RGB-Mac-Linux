@@ -1,0 +1,52 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet run --project tests
+      - run: dotnet run --project src/Cli -- list tests/fixtures/windows-settings.json
+      - name: Look for a keyboard (there is none, but looking must not crash)
+        shell: bash
+        run: |
+          dotnet run --project src/Cli -- check | tee check.txt || true
+          grep "no GK64 found" check.txt
+
+  build:
+    strategy:
+      matrix:
+        include:
+          - { os: macos-latest, target: osx-arm64, name: mac-apple-silicon }
+          - { os: macos-latest, target: osx-x64, name: mac-intel }
+          - { os: ubuntu-latest, target: linux-x64, name: linux }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet publish src/Cli -c Release -r ${{ matrix.target }} --self-contained -p:PublishSingleFile=true -p:DebugType=none -o publish
+      - run: |
+          cp README.md LICENSE linux/70-gk64-rgb.rules publish/
+          tar -czf gk64-rgb-${{ matrix.name }}.tar.gz -C publish .
+      - uses: actions/upload-artifact@v7
+        with:
+          name: gk64-rgb-${{ matrix.name }}
+          path: gk64-rgb-${{ matrix.name }}.tar.gz
+          if-no-files-found: error

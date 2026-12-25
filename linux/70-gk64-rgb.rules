@@ -1,0 +1,2 @@
+# Lets the person logged in at this computer control the GK64's lighting.
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1ea7", ATTRS{idProduct}=="0907", TAG+="uaccess"
