@@ -1,0 +1,13 @@
+using System;
+using System.Collections.Generic;
+
+namespace Gk64Rgb
+{
+    /// Game controllers. Not connected on any system yet, so the controller effect shows only what is behind the buttons.
+    public sealed class ControllerReader : IDisposable
+    {
+        public ControllerState Current { get { return null; } }
+        public Dictionary<string, double> Take() { return new Dictionary<string, double>(); }
+        public void Dispose() { }
+    }
+}

@@ -2,7 +2,7 @@
 
 Sister project of [GK64 RGB for Windows](https://github.com/BrianLima/GK64-RGB), for the lighting of a GK64 keyboard (USB `1EA7:0907`, model 655491084). It reads and writes the same profiles.
 
-**Early version:** a command line tool that checks the connection and plays profiles. It has been tested with a keyboard on Windows only, not yet on a Mac or Linux computer. There is no window yet, sound effects cannot hear the computer, and ripple and reactive cannot see key presses. It never writes to the keyboard's memory.
+**Early version:** a command line tool that checks the connection and plays profiles. It has been tested with a keyboard on Windows only, not yet on a Mac or Linux computer. There is no window yet, sound effects cannot hear the computer, ripple and reactive cannot see key presses, and game controllers are not read. It never writes to the keyboard's memory.
 
     gk64-rgb check                        test the connection with a few seconds of light
     gk64-rgb list settings.json           list the profiles in a settings file
@@ -27,7 +27,7 @@ Then plug the keyboard in again.
 
 With the .NET 10 SDK: `dotnet run --project tests` runs the tests, `dotnet run --project src/Cli -- check` runs the tool. GitHub Actions tests every push on macOS, Linux and Windows and builds the downloads.
 
-Most of `src/Core` and `tests` is copied from the Windows project; `HidPort.cs`, `SoundCapture.cs` and the reading and writing in `Settings.cs` are different here.
+Most of `src/Core` and `tests` is copied from the Windows project; `HidPort.cs`, `SoundCapture.cs`, `ControllerReader.cs` and the reading and writing in `Settings.cs` are different here.
 
 ## License
 

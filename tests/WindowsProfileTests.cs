@@ -23,6 +23,9 @@ public static class WindowsProfileTests
         Check.Equal("#FF0050 #00FF00", s.Profiles[4].Keys["W"] + " " + s.Profiles[4].Keys["Esc"]);
         Check.Equal(4, s.Profiles[5].MicSensitivity);
         Check.Equal("Painted", s.SavedOn(4).Name, "copy of layer 3");
+        Check.True(p.BarSensitivity(0) == 90 && p.BarSensitivity(1) == 42 && p.BehindButtons == EffectKind.Fire, "separate sensitivities and controller background");
+        ControllerMap guitar = s.Controllers["VID_1430&PID_2883"];
+        Check.True(guitar.Kind == ControllerKind.Guitar && guitar.Buttons.Count == 5 && guitar.Buttons[1].Color == "#FF0000", "controller buttons");
     }
 
     public static void SavingKeepsTheSameFields()
