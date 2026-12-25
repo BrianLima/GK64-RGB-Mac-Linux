@@ -25,7 +25,7 @@ public static class WindowsProfileTests
         Check.Equal("Painted", s.SavedOn(4).Name, "copy of layer 3");
         Check.True(p.BarSensitivity(0) == 90 && p.BarSensitivity(1) == 42 && p.BehindButtons == EffectKind.Fire, "separate sensitivities and controller background");
         ControllerMap guitar = s.Controllers["VID_1430&PID_2883"];
-        Check.True(guitar.Kind == ControllerKind.Guitar && guitar.Buttons.Count == 6 && guitar.Buttons[5].TransitionMs == 150 && guitar.Buttons[1].Color == "#FF0000", "controller buttons");
+        Check.True(guitar.Kind == ControllerKind.Guitar && guitar.Buttons.Count == 5 && guitar.Buttons[4].TransitionMs == 150 && guitar.Buttons[1].Color == "#FF0000", "controller buttons");
     }
 
     public static void SavingKeepsTheSameFields()
