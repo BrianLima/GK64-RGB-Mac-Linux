@@ -7,7 +7,7 @@ using HidSharp;
 namespace Gk64Rgb
 {
     /// Finds the keyboard's control interface and exchanges reports with it, on macOS, Linux and Windows.
-    public sealed class HidPort : IDisposable
+    public sealed class HidPort : IPort
     {
         readonly HidStream stream;
 

@@ -220,7 +220,8 @@ namespace Gk64Rgb
             AppSettings s = null;
             if (File.Exists(file))
             {
-                try { s = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(file)); }
+                string text = File.ReadAllText(file);
+                try { s = JsonSerializer.Deserialize<AppSettings>(text); }
                 catch (JsonException) { File.Copy(file, file + ".bad", true); }
             }
             s = s ?? new AppSettings();
