@@ -2,7 +2,7 @@
 
 Sister project of [GK64 RGB for Windows](https://github.com/BrianLima/GK64-RGB), for the lighting of a GK64 keyboard (USB `1EA7:0907`, model 655491084). It reads and writes the same profiles.
 
-**Early version:** a command line tool that checks the connection and plays profiles. It has been tested with a keyboard on Windows only, not yet on a Mac or Linux computer. There is no window yet, sound effects cannot hear the computer, ripple and reactive cannot see key presses, and game controllers are not read. It never writes to the keyboard's memory.
+**Early version:** a command line tool that checks the connection and plays profiles. It has been tested with a keyboard on Windows and on a Mac (Apple M1), not yet on a Linux computer. There is no window yet, sound effects cannot hear the computer, ripple and reactive cannot see key presses, and game controllers are not read. It never writes to the keyboard's memory.
 
     gk64-rgb check                        test the connection with a few seconds of light
     gk64-rgb list settings.json           list the profiles in a settings file

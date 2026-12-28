@@ -42,6 +42,7 @@ static class Program
     static int CheckKeyboard()
     {
         Console.WriteLine(RuntimeInformation.OSDescription + ", " + RuntimeInformation.ProcessArchitecture);
+        Responsive.Raise();
         var paths = HidPort.Find();
         Console.WriteLine("Control interfaces found: " + paths.Count);
         if (paths.Count == 0) { Console.WriteLine("FAILED: no GK64 found. Is it connected by cable?"); return 1; }

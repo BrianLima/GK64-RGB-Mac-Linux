@@ -99,6 +99,7 @@ namespace Gk64Rgb
 
         void Loop()
         {
+            Responsive.Raise(); // before the keyboard opens, so that the threads talking to it inherit it
             Keyboard keyboard = null;
             SoundCapture sound = null;
             QuietFallback quiet = null;
