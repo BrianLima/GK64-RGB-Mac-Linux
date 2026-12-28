@@ -32,4 +32,16 @@ public static class LayoutTests
     {
         Check.Equal("Fn", string.Join(",", Layout.Keys.Where(k => k.Scan == 0).Select(k => k.Id)));
     }
+
+    public static void EveryKeyExceptFnHasItsOwnHidUsage()
+    {
+        Check.Equal("Fn", string.Join(",", Layout.Keys.Where(k => k.Usage == 0).Select(k => k.Id)));
+        Check.Equal(63, Layout.Keys.Where(k => k.Usage != 0).Select(k => k.Usage).Distinct().Count());
+        Check.Equal("A", Layout.FromUsage(0x04).Id);
+        Check.Equal("Esc", Layout.FromUsage(0x29).Id);
+        Check.Equal("RCtrl", Layout.FromUsage(0xE4).Id);
+        Check.Equal("Delete", Layout.FromUsage(0x4C).Id);
+        Check.Equal(null, Layout.FromUsage(0x3A), "F1");
+        Check.Equal(null, Layout.FromUsage(0), "no usage");
+    }
 }

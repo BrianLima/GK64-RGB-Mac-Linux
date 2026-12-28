@@ -12,7 +12,7 @@ The Windows app keeps its settings in `%AppData%\GK64-RGB\settings.json`; copy t
 
 ## macOS
 
-The tool is not signed by a registered developer. If macOS blocks it, run `xattr -d com.apple.quarantine gk64-rgb`. If the keyboard cannot be opened, allow your terminal in *System Settings > Privacy & Security > Input Monitoring*.
+The tool is not signed by a registered developer. If macOS blocks it, run `xattr -d com.apple.quarantine gk64-rgb`. If the keyboard cannot be opened, allow your terminal in *System Settings > Privacy & Security > Input Monitoring*. The same permission lets ripple and reactive see which keys of the GK64 you press; nothing is recorded.
 
 ## Linux
 
@@ -27,7 +27,7 @@ Then plug the keyboard in again.
 
 With the .NET 10 SDK: `dotnet run --project tests` runs the tests, `dotnet run --project src/Cli -- check` runs the tool. GitHub Actions tests every push on macOS, Linux and Windows and builds the downloads.
 
-Most of `src/Core` and `tests` is copied from the Windows project; `HidPort.cs`, `SoundCapture.cs`, `ControllerReader.cs` and the reading and writing in `Settings.cs` are different here.
+Most of `src/Core` and `tests` is copied from the Windows project; `HidPort.cs`, `KeyWatcher.cs`, `SoundCapture.cs`, `ControllerReader.cs` and the reading and writing in `Settings.cs` are different here.
 
 ## License
 

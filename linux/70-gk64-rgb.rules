@@ -1,2 +1,3 @@
-# Lets the person logged in at this computer control the GK64's lighting.
+# Lets the person logged in at this computer control the GK64's lighting and see its key presses for ripple and reactive.
+# It matches every hidraw node of the keyboard: the control interface and the keyboard interfaces the presses come from.
 SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1ea7", ATTRS{idProduct}=="0907", TAG+="uaccess"
