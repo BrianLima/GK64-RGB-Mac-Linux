@@ -45,20 +45,37 @@ namespace Gk64Rgb.App
 
         static void Quit() { window.Exiting = true; window.Close(); }
 
+        static bool building;
+
         static void BuildMenu()
         {
-            ContextMenu menu = new ContextMenu();
-            menu.Items.Add(new ButtonMenuItem((s, e) => window.Reveal()) { Text = "Open GK64 RGB" });
-            menu.Items.AddSeparator();
-            for (int i = 0; i < settings.Profiles.Count; i++)
+            // Setting a tick raises the item's events on macOS, and choosing a profile builds the menu again.
+            if (building) return;
+            building = true;
+            try
             {
-                int index = i;
-                menu.Items.Add(new CheckMenuItem((s, e) => window.SelectProfile(index)) { Text = settings.Profiles[i].Name, Checked = i == settings.Active });
+                ContextMenu menu = new ContextMenu();
+                menu.Items.Add(new ButtonMenuItem((s, e) => window.Reveal()) { Text = "Open GK64 RGB" });
+                menu.Items.AddSeparator();
+                for (int i = 0; i < settings.Profiles.Count; i++)
+                {
+                    int index = i;
+                    menu.Items.Add(Ticked(settings.Profiles[i].Name, i == settings.Active, () => window.SelectProfile(index)));
+                }
+                menu.Items.AddSeparator();
+                menu.Items.Add(Ticked("Live lighting", settings.LightingOn, () => window.ToggleLighting()));
+                menu.Items.Add(new ButtonMenuItem((s, e) => Quit()) { Text = "Quit" });
+                tray.Menu = menu;
             }
-            menu.Items.AddSeparator();
-            menu.Items.Add(new CheckMenuItem((s, e) => window.ToggleLighting()) { Text = "Live lighting", Checked = settings.LightingOn });
-            menu.Items.Add(new ButtonMenuItem((s, e) => Quit()) { Text = "Quit" });
-            tray.Menu = menu;
+            finally { building = false; }
+        }
+
+        /// A menu item with a tick that acts only when clicked, not when the tick is set here.
+        static CheckMenuItem Ticked(string text, bool ticked, Action clicked)
+        {
+            CheckMenuItem item = new CheckMenuItem { Text = text, Checked = ticked };
+            item.Click += (s, e) => { if (!building) Application.Instance.AsyncInvoke(clicked); };
+            return item;
         }
 
         /// A small keyboard in rainbow colors for the menu bar.
