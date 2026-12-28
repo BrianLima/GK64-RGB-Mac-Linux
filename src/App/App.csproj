@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>GK64-RGB</AssemblyName>
+    <RootNamespace>Gk64Rgb.App</RootNamespace>
+  </PropertyGroup>
+  <PropertyGroup>
+    <!-- One platform per build: macOS when building on or for a Mac, GTK for Linux. -->
+    <ForMac Condition="$(RuntimeIdentifier.StartsWith('osx')) Or ('$(RuntimeIdentifier)' == '' And $([MSBuild]::IsOSPlatform('OSX')))">true</ForMac>
+    <MacBundleName>GK64 RGB</MacBundleName>
+    <!-- Eto builds a .app bundle from these. -->
+    <RuntimeIdentifiers Condition="'$(ForMac)' == 'true'">osx-arm64;osx-x64</RuntimeIdentifiers>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Core/Core.csproj" />
+    <PackageReference Include="Eto.Forms" Version="2.13.0" />
+    <PackageReference Include="Eto.Platform.Mac64" Version="2.13.0" Condition="'$(ForMac)' == 'true'" />
+    <PackageReference Include="Eto.Platform.Gtk" Version="2.13.0" Condition="'$(ForMac)' != 'true'" />
+  </ItemGroup>
+</Project>
