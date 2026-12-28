@@ -4,6 +4,8 @@ Sister project of [GK64 RGB for Windows](https://github.com/BrianLima/GK64-RGB),
 
 **Early version.** It has been tested with a keyboard on a Mac (Apple M1), not yet on a Linux computer.
 
+**Download** the latest version from [Releases](https://github.com/BrianLima/GK64-RGB-Mac-Linux/releases): one file for Apple Silicon Macs, one for Intel Macs, one for Linux. Each has the app and the command line tool.
+
 **The app** has the Windows app's window: a live picture of the keyboard, profiles, every effect with its settings, the color picker and palettes, painting keys one by one, sound effects that follow what the computer plays, ripple and reactive following the keys you press, saving lighting to the keyboard's own layers, the built-in effects and hotkeys page, a menu bar icon, and starting with the computer. Game controllers work in the Windows app only.
 
 **The command line tool** checks the connection and plays profiles. It never writes to the keyboard's memory.

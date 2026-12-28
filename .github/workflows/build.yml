@@ -1,8 +1,10 @@
 name: Build
 
+# Every push is tested and built. Pushing a version tag such as v0.1.0 also drafts a release with the downloads.
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
 
 permissions:
@@ -50,10 +52,46 @@ jobs:
         run: |
           cp README.md LICENSE linux/70-gk64-rgb.rules publish/
           # On macOS the app is the .app bundle Eto builds; on Linux it is the folder itself.
-          if [ -d "app/GK64 RGB.app" ]; then cp -R "app/GK64 RGB.app" publish/; else mkdir publish/app && cp -R app/. publish/app/; fi
+          if [ -d "app/GK64 RGB.app" ]; then
+            # Only the executable comes signed, and a downloaded bundle like that is called damaged; sign all of it (ad hoc, no developer ID).
+            codesign --force --deep -s - "app/GK64 RGB.app"
+            codesign --verify --deep --strict "app/GK64 RGB.app"
+            cp -R "app/GK64 RGB.app" publish/
+          else
+            mkdir publish/app && cp -R app/. publish/app/
+          fi
           tar -czf gk64-rgb-${{ matrix.name }}.tar.gz -C publish .
       - uses: actions/upload-artifact@v7
         with:
           name: gk64-rgb-${{ matrix.name }}
           path: gk64-rgb-${{ matrix.name }}.tar.gz
           if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [test, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: gk64-rgb-*
+          merge-multiple: true
+      - name: Draft the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          cat > notes.md <<'NOTES'
+          Download the file for your computer and open it. There is nothing to install. Needs a GK64 keyboard (USB `1EA7:0907`).
+
+          - **mac-apple-silicon** (M1 and later) or **mac-intel**: drag *GK64 RGB* to Applications. Sound effects need macOS 14.2 or later.
+          - **linux**: run `app/GK64-RGB`. It needs GTK 3, and the udev rule in the download, once: see the README.
+
+          The app is not signed by a registered developer. On a Mac, open it once, then choose *Open Anyway* in *System Settings > Privacy & Security*, or run `xattr -dr com.apple.quarantine "GK64 RGB.app"`. macOS then asks for *Input Monitoring* (to reach the keyboard and see key presses) and, for sound effects, *Screen & System Audio Recording*.
+
+          Each download also has `gk64-rgb`, the command line tool.
+          NOTES
+          gh release create "$TAG" gk64-rgb-*.tar.gz --draft --verify-tag --title "GK64 RGB $TAG" --notes-file notes.md
