@@ -13,6 +13,8 @@
     <RuntimeIdentifiers Condition="'$(ForMac)' == 'true'">osx-arm64;osx-x64</RuntimeIdentifiers>
   </PropertyGroup>
   <ItemGroup>
+    <!-- The Windows app's icon, at the sizes macOS asks for. -->
+    <Content Include="Icon.icns" Condition="'$(ForMac)' == 'true'" />
     <ProjectReference Include="../Core/Core.csproj" />
     <PackageReference Include="Eto.Forms" Version="2.13.0" />
     <PackageReference Include="Eto.Platform.Mac64" Version="2.13.0" Condition="'$(ForMac)' == 'true'" />

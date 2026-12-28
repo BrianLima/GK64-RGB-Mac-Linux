@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Eto fills in the standard keys (name, executable, version) that are missing here. -->
+<plist version="1.0">
+<dict>
+	<key>CFBundleIdentifier</key>
+	<string>io.github.brianlima.gk64-rgb</string>
+	<key>CFBundleDisplayName</key>
+	<string>GK64 RGB</string>
+	<key>NSAudioCaptureUsageDescription</key>
+	<string>GK64 RGB listens to the sound your computer plays so the keyboard lighting can react to it. Nothing is recorded or stored.</string>
+</dict>
+</plist>

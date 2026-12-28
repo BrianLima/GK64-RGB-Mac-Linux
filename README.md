@@ -2,17 +2,21 @@
 
 Sister project of [GK64 RGB for Windows](https://github.com/BrianLima/GK64-RGB), for the lighting of a GK64 keyboard (USB `1EA7:0907`, model 655491084). It reads and writes the same profiles.
 
-**Early version:** a command line tool that checks the connection and plays profiles. It has been tested with a keyboard on Windows and on a Mac (Apple M1), not yet on a Linux computer. There is no window yet, and game controllers are not read. It never writes to the keyboard's memory.
+**Early version.** It has been tested with a keyboard on a Mac (Apple M1), not yet on a Linux computer.
+
+**The app** has the Windows app's window: a live picture of the keyboard, profiles, every effect with its settings, the color picker and palettes, painting keys one by one, sound effects that follow what the computer plays, ripple and reactive following the keys you press, saving lighting to the keyboard's own layers, the built-in effects and hotkeys page, a menu bar icon, and starting with the computer. Game controllers work in the Windows app only.
+
+**The command line tool** checks the connection and plays profiles. It never writes to the keyboard's memory.
 
     gk64-rgb check                        test the connection with a few seconds of light
     gk64-rgb list settings.json           list the profiles in a settings file
     gk64-rgb play settings.json Rainbow   light the keyboard with a profile until Ctrl+C
 
-The Windows app keeps its settings in `%AppData%\GK64-RGB\settings.json`; copy that file over. Without a file name the tool looks in `~/Library/Application Support/GK64-RGB` (macOS) or `~/.config/GK64-RGB` (Linux).
+Both read and write the same settings file as the Windows app, which keeps it in `%AppData%\GK64-RGB\settings.json`; copy that file over. Without a file name the tool looks in `~/Library/Application Support/GK64-RGB` (macOS) or `~/.config/GK64-RGB` (Linux).
 
 ## macOS
 
-The tool is not signed by a registered developer. If macOS blocks it, run `xattr -d com.apple.quarantine gk64-rgb`. If the keyboard cannot be opened, allow your terminal in *System Settings > Privacy & Security > Input Monitoring*. The same permission lets ripple and reactive see which keys of the GK64 you press; nothing is recorded. Sound effects listen to what the computer plays through a Core Audio tap (macOS 14.2 or later), which needs *Screen & System Audio Recording* permission.
+Neither the app nor the tool is signed by a registered developer. If macOS blocks one, run `xattr -dr com.apple.quarantine "GK64 RGB.app"` (or `gk64-rgb`). If the keyboard cannot be opened, allow the app (or your terminal, for the tool) in *System Settings > Privacy & Security > Input Monitoring*. The same permission lets ripple and reactive see which keys of the GK64 you press; nothing is recorded. Sound effects listen to what the computer plays through a Core Audio tap (macOS 14.2 or later), which needs *Screen & System Audio Recording* permission.
 
 ## Linux
 
@@ -25,10 +29,10 @@ Then plug the keyboard in again. Sound effects listen to the default output thro
 
 ## Building
 
-With the .NET 10 SDK: `dotnet run --project tests` runs the tests, `dotnet run --project src/Cli -- check` runs the tool. GitHub Actions tests every push on macOS, Linux and Windows and builds the downloads.
+With the .NET 10 SDK: `dotnet run --project tests` runs the tests, `dotnet build src/App` builds the app (on a Mac as `src/App/bin/Debug/net10.0/GK64 RGB.app`), `dotnet run --project src/Cli -- check` runs the tool. The app uses [Eto.Forms](https://github.com/picoe/Eto): its own Cocoa controls on macOS, GTK 3 on Linux. GitHub Actions tests every push on macOS, Linux and Windows and builds the downloads.
 
 Most of `src/Core` and `tests` is copied from the Windows project; `HidPort.cs`, `KeyWatcher.cs`, `SoundCapture.cs`, `ControllerReader.cs` and the reading and writing in `Settings.cs` are different here.
 
 ## License
 
-GPL v3, see [LICENSE](LICENSE). Uses [HidSharp](https://software.seekye.com/hidsharp) (Apache 2.0).
+GPL v3, see [LICENSE](LICENSE). Uses [HidSharp](https://software.seekye.com/hidsharp) (Apache 2.0) and [Eto.Forms](https://github.com/picoe/Eto) (BSD 3-Clause).
