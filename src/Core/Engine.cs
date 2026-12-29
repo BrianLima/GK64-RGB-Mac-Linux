@@ -7,7 +7,7 @@ using System.Threading;
 
 namespace Gk64Rgb
 {
-    public enum EngineState { Searching, Running, Off, LayerSwitched, Unsupported, Failed }
+    public enum EngineState { Searching, Running, Off, LayerSwitched, Unsupported, Failed, Restarting, Stuck }
 
     /// Renders the active profile on a background thread and streams it to the keyboard, reconnecting as needed.
     public sealed class Engine : IDisposable
@@ -30,12 +30,16 @@ namespace Gk64Rgb
         bool layerSwitched;
         volatile int layer;
 
-        public Engine(Profile start, bool lightingOn, int exitLayer, bool useKeyboard = true, Func<Keyboard> connect = null)
+        public Engine(Profile start, bool lightingOn, int exitLayer, bool useKeyboard = true, Func<Keyboard> connect = null, KeyboardOpener opener = null)
         {
-            this.connect = connect ?? Connect;
+            this.connect = connect ?? Connect; this.opener = opener ?? new KeyboardOpener();
             profile = start.Clone(); on = lightingOn; this.exitLayer = exitLayer; this.useKeyboard = useKeyboard;
             thread = new Thread(Loop) { IsBackground = true, Name = "Lighting", Priority = ThreadPriority.AboveNormal };
         }
+
+        readonly KeyboardOpener opener;
+        /// The GK64 that answered last, to be given to the opener of the next run.
+        public string KnownKeyboard { get { return opener.Known; } }
 
         public void Start() { thread.Start(); }
         /// Layer the keyboard last reported, or 0 if not known yet.
@@ -192,7 +196,9 @@ namespace Gk64Rgb
                         {
                             if (!Keyboard.IsLinkError(e)) throw;
                             if (keyboard != null) { keyboard.Dispose(); keyboard = null; }
-                            Report(EngineState.Failed, e.Message);
+                            Silence silence = e is SilentException ? opener.Silence : Silence.None;
+                            if (silence == Silence.None) Report(EngineState.Failed, e.Message);
+                            else Report(silence == Silence.Stuck ? EngineState.Stuck : EngineState.Restarting);
                         }
                     }
                     else RunSave(null);
@@ -206,7 +212,7 @@ namespace Gk64Rgb
         Keyboard Connect()
         {
             uint other;
-            Keyboard k = Keyboard.FirstOf(HidPort.Find(), path => new Keyboard(path), out other);
+            Keyboard k = Keyboard.FirstOf(HidPort.Find(), opener.Open, out other);
             if (k == null && other != 0) Report(EngineState.Unsupported, "model " + other);
             else if (k == null) Report(EngineState.Searching);
             return k;

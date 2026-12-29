@@ -16,7 +16,7 @@ namespace Gk64Rgb.App
             Application app = new Application(OperatingSystem.IsMacOS() ? Eto.Platforms.Mac64 : Eto.Platforms.Gtk);
             string path = AppSettings.DefaultPath;
             settings = AppSettings.Load(path);
-            using (Engine engine = new Engine(settings.Current, settings.LightingOn, settings.ExitLayer))
+            using (Engine engine = new Engine(settings.Current, settings.LightingOn, settings.ExitLayer, true, null, new KeyboardOpener(settings.KnownKeyboard)))
             using (KeyWatcher keys = new KeyWatcher())
             {
                 // Presses are used for animation only and never stored, as on Windows.

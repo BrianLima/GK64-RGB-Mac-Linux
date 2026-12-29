@@ -189,6 +189,8 @@ namespace Gk64Rgb
         public bool TrayTipShown { get; set; }
         /// Keyboard layer to return to when live lighting stops: 1 = standard, 2-4 = onboard layers 1-3.
         public int ExitLayer { get; set; }
+        /// Where the GK64 that answered last is plugged in. Only this one may be restarted when it stops answering.
+        public string KnownKeyboard { get; set; }
 
         public AppSettings()
         {

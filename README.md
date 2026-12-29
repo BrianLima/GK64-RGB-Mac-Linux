@@ -16,6 +16,8 @@ Sister project of [GK64 RGB for Windows](https://github.com/BrianLima/GK64-RGB),
 
 Both read and write the same settings file as the Windows app, which keeps it in `%AppData%\GK64-RGB\settings.json`; copy that file over. Without a file name the tool looks in `~/Library/Application Support/GK64-RGB` (macOS) or `~/.config/GK64-RGB` (Linux).
 
+**If the keyboard stops answering:** the GK64 can go silent when it loses its connection at the wrong moment, for example when you move a USB hub to another computer. It still types, but no lighting app can reach it. If the app has used the keyboard on that USB port before, it restarts it after about 7 seconds, at most twice; nothing stored on the keyboard changes. If that does not help, pull the cable out of the keyboard itself for a few seconds. Moving only the hub is not enough when the hub has its own power. The restart has been tested with a keyboard on Windows only.
+
 ## macOS
 
 Neither the app nor the tool is signed by a registered developer. If macOS blocks one, run `xattr -dr com.apple.quarantine "GK64 RGB.app"` (or `gk64-rgb`). If the keyboard cannot be opened, allow the app (or your terminal, for the tool) in *System Settings > Privacy & Security > Input Monitoring*. The same permission lets ripple and reactive see which keys of the GK64 you press; nothing is recorded. Sound effects listen to what the computer plays through a Core Audio tap (macOS 14.2 or later), which needs *Screen & System Audio Recording* permission.
@@ -33,7 +35,7 @@ Then plug the keyboard in again. Sound effects listen to the default output thro
 
 With the .NET 10 SDK: `dotnet run --project tests` runs the tests, `dotnet build src/App` builds the app (on a Mac as `src/App/bin/Debug/net10.0/GK64 RGB.app`), `dotnet run --project src/Cli -- check` runs the tool. The app uses [Eto.Forms](https://github.com/picoe/Eto): its own Cocoa controls on macOS, GTK 3 on Linux. GitHub Actions tests every push on macOS, Linux and Windows and builds the downloads.
 
-Most of `src/Core` and `tests` is copied from the Windows project; `HidPort.cs`, `KeyWatcher.cs`, `SoundCapture.cs`, `ControllerReader.cs` and the reading and writing in `Settings.cs` are different here.
+Most of `src/Core` and `tests` is copied from the Windows project; `HidPort.cs`, `KeyboardOpener.cs`, `KeyWatcher.cs`, `SoundCapture.cs`, `ControllerReader.cs` and the reading and writing in `Settings.cs` are different here.
 
 ## License
 

@@ -23,6 +23,7 @@ static class Program
                 "The Windows app keeps its settings in %AppData%\\GK64-RGB\\settings.json. Without a file, this computer's own is used:\n" + AppSettings.DefaultPath);
             return command == "help" ? 0 : 2;
         }
+        catch (SilentException) { Console.WriteLine("FAILED: The keyboard isn't answering. Unplug its own cable for a few seconds."); return 1; }
         catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { Console.WriteLine("FAILED: " + e.Message); return 1; }
     }
 
@@ -70,12 +71,14 @@ static class Program
         if (Effects.UsesSound(p.Effect)) Console.WriteLine("Note: this version cannot hear the computer's sound yet, so it shows what the profile shows when nothing is playing.");
         if (Effects.UsesKeyPresses(p.Effect)) Console.WriteLine("Note: this version cannot see key presses yet, so only the background shows.");
         using (ManualResetEventSlim stop = new ManualResetEventSlim())
-        using (Engine e = new Engine(p, true, s.ExitLayer))
+        using (Engine e = new Engine(p, true, s.ExitLayer, true, null, new KeyboardOpener(s.KnownKeyboard)))
         {
             Console.CancelKeyPress += (o, a) => { a.Cancel = true; stop.Set(); };
             using (PosixSignalRegistration.Create(PosixSignal.SIGTERM, c => { c.Cancel = true; stop.Set(); }))
             {
-                e.StateChanged += (state, detail) => Console.WriteLine(state + (string.IsNullOrEmpty(detail) ? "" : ": " + detail));
+                e.StateChanged += (state, detail) => Console.WriteLine(state == EngineState.Stuck ? "The keyboard isn't answering. Unplug its own cable for a few seconds."
+                    : state == EngineState.Restarting ? "The keyboard stopped answering. Restarting it..."
+                    : state + (string.IsNullOrEmpty(detail) ? "" : ": " + detail));
                 Console.WriteLine("Playing " + p.Name + " (" + Mode.EffectNames[(int)p.Effect] + "). Press Ctrl+C to stop.");
                 e.Start();
                 stop.Wait();

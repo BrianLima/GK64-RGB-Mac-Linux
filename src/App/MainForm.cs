@@ -649,6 +649,8 @@ namespace Gk64Rgb.App
         {
             state = s;
             ShowMode();
+            string known = engine.KnownKeyboard;
+            if (known != null && known != settings.KnownKeyboard) { settings.KnownKeyboard = known; QueueSave(); }
             string colour = "#E0A030";
             switch (s)
             {
@@ -656,6 +658,8 @@ namespace Gk64Rgb.App
                 case EngineState.Off: status.Text = "Live lighting is off. The keyboard is using its own saved lighting."; colour = "#A2A8B3"; break;
                 case EngineState.LayerSwitched: status.Text = "You switched layers on the keyboard, so live lighting stopped. Turn it on here or switch back to the live layer to resume."; break;
                 case EngineState.Unsupported: status.Text = "This keyboard is a different version (" + detail + ") that the app doesn't support."; break;
+                case EngineState.Restarting: status.Text = "The keyboard stopped answering. Restarting it..."; break;
+                case EngineState.Stuck: status.Text = "The keyboard isn't answering. Unplug its own cable for a few seconds."; break;
                 case EngineState.Failed: status.Text = "Reconnecting. If this continues, close other keyboard lighting apps. (" + detail + ")"; break;
                 default: status.Text = "Keyboard not found. Connect it with the USB cable."; break;
             }

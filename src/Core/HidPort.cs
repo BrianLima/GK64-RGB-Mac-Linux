@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using HidSharp;
 
 namespace Gk64Rgb
@@ -18,6 +19,10 @@ namespace Gk64Rgb
         {
             return DeviceList.Local.GetHidDevices(0x1EA7, 0x0907).Where(IsControl).Select(d => d.DevicePath).ToList();
         }
+
+        /// The part of a path that stays the same when the keyboard reconnects to the same port. Linux adds numbers that count up
+        /// each time (.../1-4:1.1/0003:1EA7:0907.0005/hidraw/hidraw3); macOS and Windows paths only name the port.
+        public static string Place(string path) { return Regex.Replace(path, "/[0-9A-F]{4}:[0-9A-F]{4}:[0-9A-F]{4}\\.[0-9A-F]+/hidraw/hidraw[0-9]+$", ""); }
 
         static bool IsControl(HidDevice d)
         {

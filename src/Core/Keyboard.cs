@@ -10,12 +10,15 @@ namespace Gk64Rgb
     /// What a keyboard is connected through: 65-byte reports both ways. Read blocks, and throws once the connection is gone.
     public interface IPort : IDisposable { void Write(byte[] report); byte[] Read(); }
 
+    /// The keyboard took a command but has not said anything at all since it was opened.
+    public sealed class SilentException : IOException { public SilentException(string message) : base(message) { } }
+
     /// A connected keyboard. All exchanges are request/response; not thread-safe, so use from one thread.
     public sealed class Keyboard : IDisposable
     {
         readonly IPort port;
         readonly BlockingCollection<byte[]> replies = new BlockingCollection<byte[]>();
-        volatile bool closed;
+        volatile bool closed, heard;
         readonly LayerWatch watch = new LayerWatch();
 
         public uint ModelId { get; private set; }
@@ -66,6 +69,7 @@ namespace Gk64Rgb
                 other = k.ModelId;
                 k.Dispose();
             }
+            if (failed is SilentException) throw failed;
             if (failed != null) throw new IOException(failed.Message, failed);
             return null;
         }
@@ -77,6 +81,7 @@ namespace Gk64Rgb
                 while (!closed)
                 {
                     byte[] r = port.Read();
+                    heard = true;
                     if (r[1] == Protocol.OpSetLayer) layer = r[2];
                     if (waitingFor == r[1]) { waitingFor = -1; replies.Add(r); }
                     else if (r[1] == Protocol.OpSetLayer) watch.Reported(r[2], Live);
@@ -104,7 +109,9 @@ namespace Gk64Rgb
                 if (replies.TryTake(out reply, timeout)) { if (attempt > 0) AwaitQuiet(report[1]); return reply; }
                 if (closed || (Live && watch.Left != 0)) break;
             }
-            throw new IOException("Keyboard did not answer command " + report[1].ToString("X2"));
+            string message = "Keyboard did not answer command " + report[1].ToString("X2");
+            if (!heard && !closed) throw new SilentException(message);
+            throw new IOException(message);
         }
 
         /// Replies do not say which command they answer. After a repeat a second one may still be on its way,

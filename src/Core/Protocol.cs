@@ -19,7 +19,7 @@ namespace Gk64Rgb
         const int ChunkSize = 56;
         const byte LedAlpha = 127;
 
-        public const byte OpInfo = 0x01, OpSetLayer = 0x0B, OpPing = 0x0C, OpLiveLight = 0x1A, OpLiveEffect = 0x17, OpResetLayer = 0x21, OpStoreLighting = 0x27;
+        public const byte OpInfo = 0x01, OpRestart = 0x03, OpSetLayer = 0x0B, OpPing = 0x0C, OpLiveLight = 0x1A, OpLiveEffect = 0x17, OpResetLayer = 0x21, OpStoreLighting = 0x27;
         public const byte InfoFirmware = 0x01, InfoModel = 0x08, InfoBuffers = 0x09;
         public const byte LayerBase = 1, FirstOnboardLayer = 2, LastOnboardLayer = 4, LayerLive = 5;
         const byte LightingData = 6;
@@ -52,6 +52,10 @@ namespace Gk64Rgb
             Seal(r);
             return r;
         }
+
+        /// Restarts the keyboard as if it had been plugged in again; it is back within a second. Never send this command with
+        /// another code: 2 and 3 put the keyboard into its firmware update modes.
+        public static byte[] Restart() { return Command(OpRestart, 1); }
 
         /// Effects the live layer can run: colors streamed from here, or the keyboard's own microphone effect.
         public const byte EffectStreamed = 0xF0, EffectMic = 0x0E, EffectSingleKey = 7, EffectAurora = 8, EffectRipple = 5;
